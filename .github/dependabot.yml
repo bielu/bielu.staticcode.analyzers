@@ -18,6 +18,10 @@ updates:
       # only and stays updatable.
       - dependency-name: "Microsoft.CodeAnalysis.CSharp"
       - dependency-name: "Microsoft.CodeAnalysis.CSharp.Workspaces"
+      # Versioned per target framework in Directory.Packages.props: a major bump would put the net10.0
+      # entries on the next .NET line. New majors come in with their target framework.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
     groups:
       # Released together and only used to build test compilations; one PR instead of one per package.
       microsoft-extensions:
@@ -37,6 +41,12 @@ updates:
     directory: "/" # changesets release tooling (package.json)
     schedule:
       interval: "weekly"
+    ignore:
+      # @changesets/cli 3 stops versioning private packages by default, and the package standing in for
+      # the NuGet version is private. PR CI does not run `npm run version`, so the bump would look green
+      # and break the release. Migrate together with bielu.GithubActions.Templates.
+      - dependency-name: "@changesets/*"
+        update-types: ["version-update:semver-major"]
     groups:
       changesets:
         patterns:
