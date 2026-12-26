@@ -10,6 +10,13 @@
     </PropertyGroup>
 
     <PropertyGroup>
+        <!-- One runtime target per supported .NET version. Test projects opt in with
+             <TargetFrameworks>$(BieluTargetFrameworks)</TargetFrameworks>; the analyzer itself stays on
+             netstandard2.0, which the compiler requires. -->
+        <BieluTargetFrameworks>net10.0;net11.0</BieluTargetFrameworks>
+    </PropertyGroup>
+
+    <PropertyGroup>
         <Authors>bielu</Authors>
         <PackageOutputPath>$(MSBuildProjectDirectory)/../../dist</PackageOutputPath>
         <PackageReadmeFile>README.md</PackageReadmeFile>

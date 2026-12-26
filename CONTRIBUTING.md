@@ -4,7 +4,8 @@ Thank you for your interest in contributing! Issues and pull requests are welcom
 
 ## Prerequisites
 
-- **.NET SDK 10.0** or later
+- **.NET SDK 11.0** (11.0.101 or later, see `global.json`)
+- **.NET 10 runtime**, to run the `net10.0` tests
 - **Node.js 22.x** or later (for `npx changeset` — see [Release Process](#release-process))
 - **Git**
 

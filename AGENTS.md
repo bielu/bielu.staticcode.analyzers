@@ -21,7 +21,7 @@ The solution is `src/Bielu.StaticCode.Analyzers.slnx`. Everything, tests include
 
 ## Conventions
 
-- **Target framework:** the analyzer targets `netstandard2.0` (required for analyzers loaded by the compiler); tests target `net10.0`. Requires the **.NET 10 SDK**.
+- **Target framework:** the analyzer targets `netstandard2.0` (required for analyzers loaded by the compiler); tests target `$(BieluTargetFrameworks)` (`net10.0;net11.0`, defined in [`src/Directory.Build.props`](./src/Directory.Build.props)). Requires the **.NET 11 SDK** (selected by [`global.json`](./global.json)) and the **.NET 10 runtime** to run the `net10.0` tests.
 - **Roslyn floor:** `Microsoft.CodeAnalysis.CSharp(.Workspaces)` in [`Directory.Packages.props`](./Directory.Packages.props) is the minimum compiler consumers need. Do not bump it for the sake of being current; an analyzer built against a newer Roslyn than the consumer's SDK fails to load (CS8032).
 - **Central package management:** all package versions live in `Directory.Packages.props`. Reference packages with `<PackageReference Include="..." />` and **no `Version` attribute**.
 - **Shared MSBuild properties:** [`src/Directory.Build.props`](./src/Directory.Build.props) (package metadata, license, Source Link, icon/readme packing, coverage settings). **Version** is centralized in [`version.props`](./version.props) and written by the release tooling — never edit it or hardcode versions in csproj files.

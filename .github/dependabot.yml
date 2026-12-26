@@ -9,7 +9,45 @@ updates:
     directory: "/" # Directory.Packages.props lives at the repo root
     schedule:
       interval: "weekly"
+    # The default limit of 5 was reached by stale PRs, which silently stopped new update PRs.
+    open-pull-requests-limit: 10
+    ignore:
+      # The Roslyn API version is the minimum compiler consumers need (see Directory.Packages.props):
+      # an analyzer built against a newer Roslyn than the consumer's SDK fails to load (CS8032).
+      # Raise it deliberately, never as a routine bump. Microsoft.CodeAnalysis.Analyzers is build-time
+      # only and stays updatable.
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp.Workspaces"
+      # Versioned per target framework in Directory.Packages.props: a major bump would put the net10.0
+      # entries on the next .NET line. New majors come in with their target framework.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Released together and only used to build test compilations; one PR instead of one per package.
+      microsoft-extensions:
+        patterns:
+          - "Microsoft.Extensions.*"
+      test-tooling:
+        patterns:
+          - "Microsoft.NET.Test.Sdk"
+          - "xunit*"
+          - "Shouldly"
+          - "coverlet.collector"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/" # changesets release tooling (package.json)
+    schedule:
+      interval: "weekly"
+    ignore:
+      # @changesets/cli 3 stops versioning private packages by default, and the package standing in for
+      # the NuGet version is private. PR CI does not run `npm run version`, so the bump would look green
+      # and break the release. Migrate together with bielu.GithubActions.Templates.
+      - dependency-name: "@changesets/*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      changesets:
+        patterns:
+          - "@changesets/*"
