@@ -17,9 +17,9 @@ permissions:
 #
 # Reusable-workflow refs are pinned to an immutable commit of bielu/bielu.GithubActions.Templates
 # rather than @main, so this workflow cannot change behavior out from under a merged PR. Verified
-# revision (2026-10-24): contains versionChangeset.yml, nextVersion.yml, explicit NuGet version
-# overrides, release workflow outputs, the push-nuget input and the publish-nuget action.
-# https://github.com/bielu/bielu.GithubActions.Templates/commit/1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+# revision (2026-12-11): contains versionChangeset.yml, nextVersion.yml, explicit NuGet version
+# overrides, release workflow outputs, the push-nuget and dotnet-version inputs and the publish-nuget action.
+# https://github.com/bielu/bielu.GithubActions.Templates/commit/bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
 #
 # NuGet trusted publishing: nuget.org only accepts an OIDC token whose job_workflow_ref is a
 # workflow in THIS repository, so a push from inside the template's releaseNuget.yml is rejected
@@ -37,9 +37,13 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: bielu/bielu.GithubActions.Templates/.github/workflows/ciNoSchema.yml@1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+    uses: bielu/bielu.GithubActions.Templates/.github/workflows/ciNoSchema.yml@bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
     with:
       suffix: "pr"
+      # net10.0 + net11.0: SDK 11 builds both, and the net10.0 test runs need the .NET 10 runtime.
+      dotnet-version: |
+        10.0.x
+        11.0.x
 
   # Pull request: require a changeset so the version bump + changelog are recorded. Skipped for the
   # "Version Packages" PR that changesets/action itself opens (branch changeset-release/main,
@@ -84,7 +88,7 @@ jobs:
     concurrency:
       group: release-main
       cancel-in-progress: false
-    uses: bielu/bielu.GithubActions.Templates/.github/workflows/versionChangeset.yml@1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+    uses: bielu/bielu.GithubActions.Templates/.github/workflows/versionChangeset.yml@bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
     with:
       working-directory: .
 
@@ -138,7 +142,7 @@ jobs:
       && (github.event_name == 'workflow_dispatch'
           || (github.event_name == 'push' && needs.version.outputs.hasChangesets == 'true'
               && needs.codeChanged.outputs.changed == 'true'))
-    uses: bielu/bielu.GithubActions.Templates/.github/workflows/nextVersion.yml@1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+    uses: bielu/bielu.GithubActions.Templates/.github/workflows/nextVersion.yml@bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
     with:
       nuget-package: bielu-staticcode-analyzers
 
@@ -162,8 +166,12 @@ jobs:
     concurrency:
       group: release-main
       cancel-in-progress: false
-    uses: bielu/bielu.GithubActions.Templates/.github/workflows/release.yml@1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+    uses: bielu/bielu.GithubActions.Templates/.github/workflows/release.yml@bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
     with:
+      # net10.0 + net11.0: SDK 11 builds both, and the net10.0 test runs need the .NET 10 runtime.
+      dotnet-version: |
+        10.0.x
+        11.0.x
       publish-npm: false
       generate-schema: false
       push-nuget: false
@@ -178,7 +186,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: bielu/bielu.GithubActions.Templates/.github/actions/publish-nuget@1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+      - uses: bielu/bielu.GithubActions.Templates/.github/actions/publish-nuget@bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
         with:
           api-key: ${{ secrets.NUGET_APIKEY }}
 
@@ -227,8 +235,12 @@ jobs:
     concurrency:
       group: release-main
       cancel-in-progress: false
-    uses: bielu/bielu.GithubActions.Templates/.github/workflows/release.yml@1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+    uses: bielu/bielu.GithubActions.Templates/.github/workflows/release.yml@bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
     with:
+      # net10.0 + net11.0: SDK 11 builds both, and the net10.0 test runs need the .NET 10 runtime.
+      dotnet-version: |
+        10.0.x
+        11.0.x
       publish-npm: false
       generate-schema: false
       push-nuget: false
@@ -242,7 +254,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: bielu/bielu.GithubActions.Templates/.github/actions/publish-nuget@1676f5d58454b529bcb9246b5bdf3ab8ff13211a
+      - uses: bielu/bielu.GithubActions.Templates/.github/actions/publish-nuget@bb94e8722ff3fcd3079b6a0f200b5b0dee91bdac
         with:
           api-key: ${{ secrets.NUGET_APIKEY }}
 
